@@ -1,0 +1,178 @@
+Stoa gasless pay | mode: SEND (real payment)
+
+[1] Check Robinhood Chain + USDG contract, verify the EIP-712 domain on-chain
+    ✔ RPC https://rpc.mainnet.chain.robinhood.com -> chain id 4663
+    ✔ USDG 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168: name()="Global Dollar" symbol()="USDG" decimals()=6
+    on-chain DOMAIN_SEPARATOR : 0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036
+    local hash (version "1")  : 0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036
+    ✔ domain {name:"Global Dollar", version:"1", chainId:4663, verifyingContract:USDG} matches DOMAIN_SEPARATOR
+
+[2] Load wallets
+    ✔ payer   (signs, holds USDG): 0xCc466eE77AC0722a8eeD11db6522BcE0EA982074
+    ✔ relayer (submits, pays gas): 0x23982B3d1483ACdAd73d48192f3bb4Ae736d1f34
+
+[3] Call the Stoa service without payment -> expect HTTP 402
+    GET https://stoadex.com/api/v1/services/example/brief?token=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+    HTTP 402
+    ✔ parsed x402 payment requirement (accepts[0])
+    price        : 0.01 USDG (maxAmountRequired = 10000 base units)
+    payTo        : 0x198c5C93259BEacd55862B8bEA0474a78441f995
+    asset        : 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+    network      : eip155:4663
+    nonce        : 0xe279b30983b861be84a77285d16b1ed644c61c5b1ed9ac91a4098f2f19b040a0
+    header tmpl  : X-Stoa-Pay: stoa3009:ed1bd215:19cf2c4dfc67026e:130190737:<payer address>
+
+[4] Sanity-check the requirement before signing anything
+    ✔ asset is the real USDG contract
+    ✔ domain in the 402 equals the on-chain-verified domain
+    ✔ price 0.01 USDG is within MAX_PRICE_USDG=0.10
+    ✔ payTo matches registry wallet for "Stoa trade brief (example)" (ed1bd215, 68 paid calls so far)
+
+[5] Check balances
+    payer USDG   : 0.697736
+    payer ETH    : 0.000162975932361028
+    relayer ETH  : 0.00063553042275
+    ✔ balances OK
+
+[6] Build + sign the EIP-3009 TransferWithAuthorization (EIP-712) as 0xCc466eE77AC0722a8eeD11db6522BcE0EA982074
+    typed data:
+      {
+        "domain": {
+          "name": "Global Dollar",
+          "version": "1",
+          "chainId": 4663,
+          "verifyingContract": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+        },
+        "primaryType": "TransferWithAuthorization",
+        "types": {
+          "TransferWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "message": {
+          "from": "0xCc466eE77AC0722a8eeD11db6522BcE0EA982074",
+          "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1796427825",
+          "nonce": "0xe279b30983b861be84a77285d16b1ed644c61c5b1ed9ac91a4098f2f19b040a0"
+        }
+      }
+    ✔ signed (off-chain, no gas): v=28 r=0xe9c5ece09c… s=0x02c16d9096…
+
+[7] Simulate USDG.transferWithAuthorization (eth_call, nothing is broadcast)
+    ✔ simulation succeeded: the payment would go through
+
+[8] Submit the signed authorization on-chain (relayer pays gas)
+    gas estimate 375499, sending with gas limit 563248
+    ✔ tx sent: 0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a
+    https://robinhoodchain.blockscout.com/tx/0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a
+    ✔ mined in block 130190763, status success, 0.01 USDG paid to 0x198c5C93259BEacd55862B8bEA0474a78441f995
+
+[9] Call the service again with the X-Stoa-Pay header
+    X-Stoa-Pay: stoa3009:ed1bd215:19cf2c4dfc67026e:130190737:0xCc466eE77AC0722a8eeD11db6522BcE0EA982074
+    attempt 1: HTTP 200
+    ✔ HTTP 200 - service result:
+      {
+        "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "safety": {
+          "chain": "robinhood",
+          "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+          "symbol": "USDG",
+          "test": {
+            "amountIn": "1000000000000000",
+            "gas": "ETH",
+            "buyOk": true,
+            "sellOk": true,
+            "buyTaxPct": 0,
+            "sellTaxPct": 0,
+            "roundTripPct": -0.06,
+            "why": null
+          },
+          "creatorPct": null,
+          "top10Pct": null,
+          "verdict": "ok",
+          "notes": [],
+          "checkedAt": 1796424826,
+          "privateSwap": {
+            "app": "Gloam",
+            "url": "https://www.gloam.trade/app/vault?tab=swap#from=ETH&to=USDG&amount=0.05&chain=robinhood&p=GGBxoioRYIoYBbJ0MzrR",
+            "note": "Gloam is a separate app that swaps from a private balance; Stoa does not route it. The user reviews and confirms there."
+          }
+        },
+        "market": {
+          "market": {
+            "totalMarketCapUsd": 1750703500000,
+            "marketCapChange24hPct": -8.932,
+            "btcDominancePct": 55.31,
+            "ethDominancePct": 10.47,
+            "btcUsd": 48149.6,
+            "ethUsd": 1500.04,
+            "usdgUsd": 1.00018,
+            "fearAndGreed": {
+              "value": 3,
+              "label": "Extreme fear",
+              "updated": "2026-12-04T22:23:10.036Z"
+            }
+          },
+          "tokens": [
+            {
+              "input": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+              "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+              "symbol": "USDG",
+              "name": "Global Dollar",
+              "listedOnCmc": true,
+              "priceUsd": 0.963733,
+              "marketCapUsd": 595832730,
+              "liquidityUsd": 48919446,
+              "high24hUsd": 1.07029,
+              "low24hUsd": 0.954892,
+              "last24h": {
+                "volumeUsd": 266011940,
+                "trades": 589869,
+                "buyers": 294605,
+                "sellers": 295264,
+                "priceChangePct": -3.97
+              },
+              "pools": 10,
+              "cmcRiskLabel": "safe",
+              "website": "https://globaldollar.com",
+              "x": "https://twitter.com/global_dollar",
+              "source": "CoinMarketCap DEX data"
+            }
+          ],
+          "note": "Context only, not advice. Prices here are CoinMarketCap's; the price a swap gets is the one quote returns. A low market cap or thin liquidity means a large trade moves the price a lot.",
+          "source": "Data from CoinMarketCap (coinmarketcap.com)",
+          "access": "CoinMarketCap Pro API"
+        },
+        "note": "A brief, not advice. Safety: Stoa's simulated buy and sell plus holders. Market: CoinMarketCap."
+      }
+
+[10] Done
+    PAYMENT TX HASH: 0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a
+    https://robinhoodchain.blockscout.com/tx/0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a
+    run report saved: runs/live-2026-12-04T22-53-42-665Z.json
+

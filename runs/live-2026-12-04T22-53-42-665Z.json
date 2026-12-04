@@ -1,0 +1,150 @@
+{
+  "startedAt": "2026-12-04T22:53:42.665Z",
+  "mode": "send",
+  "steps": [],
+  "chain": {
+    "chainId": 4663,
+    "usdg": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "name": "Global Dollar",
+    "symbol": "USDG",
+    "decimals": 6,
+    "domainSeparator": "0x7a3d7400b27830f4f91c2c16a082486d67c1befecaec2f53b33f1f35d5b62036"
+  },
+  "requirement": {
+    "x402Version": 1,
+    "scheme": "exact",
+    "network": "eip155:4663",
+    "asset": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+    "payTo": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+    "maxAmountRequired": "10000",
+    "resource": "https://stoadex.com/api/v1/services/example/brief",
+    "maxTimeoutSeconds": 3600,
+    "extra": {
+      "name": "Global Dollar",
+      "version": "1"
+    },
+    "nonce": "0xe279b30983b861be84a77285d16b1ed644c61c5b1ed9ac91a4098f2f19b040a0",
+    "sign": {
+      "domain": {
+        "name": "Global Dollar",
+        "version": "1",
+        "chainId": 4663,
+        "verifyingContract": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+      },
+      "primaryType": "TransferWithAuthorization",
+      "message": {
+        "from": "<payer>",
+        "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+        "value": "10000",
+        "validAfter": "0",
+        "validBefore": "<unix time, at most 1 hour ahead>",
+        "nonce": "0xe279b30983b861be84a77285d16b1ed644c61c5b1ed9ac91a4098f2f19b040a0"
+      }
+    },
+    "submit": "Submit USDG.transferWithAuthorization(from, to, value, validAfter, validBefore, nonce, v, r, s) on Robinhood Chain (your runner or any relayer pays the gas). Stoa never submits or holds funds.",
+    "header": {
+      "X-Stoa-Pay": "stoa3009:ed1bd215:19cf2c4dfc67026e:130190737:<payer address>"
+    }
+  },
+  "authorization": {
+    "message": {
+      "from": "0xCc466eE77AC0722a8eeD11db6522BcE0EA982074",
+      "to": "0x198c5C93259BEacd55862B8bEA0474a78441f995",
+      "value": "10000",
+      "validAfter": "0",
+      "validBefore": "1796427825",
+      "nonce": "0xe279b30983b861be84a77285d16b1ed644c61c5b1ed9ac91a4098f2f19b040a0"
+    },
+    "signature": "0xe9c5ece09c91bc5b83989934093f5b780a7483435c48c77e4333685500a1379202c16d9096115997b4f6318aad77e122aec82970c82b4e285b1bf387e94c94561c",
+    "v": 28,
+    "r": "0xe9c5ece09c91bc5b83989934093f5b780a7483435c48c77e4333685500a13792",
+    "s": "0x02c16d9096115997b4f6318aad77e122aec82970c82b4e285b1bf387e94c9456"
+  },
+  "header": "stoa3009:ed1bd215:19cf2c4dfc67026e:130190737:0xCc466eE77AC0722a8eeD11db6522BcE0EA982074",
+  "simulation": {
+    "ok": true
+  },
+  "txHash": "0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a",
+  "receipt": {
+    "status": "success",
+    "blockNumber": "130190763",
+    "gasUsed": "322083"
+  },
+  "result": {
+    "status": 200,
+    "body": {
+      "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      "safety": {
+        "chain": "robinhood",
+        "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "symbol": "USDG",
+        "test": {
+          "amountIn": "1000000000000000",
+          "gas": "ETH",
+          "buyOk": true,
+          "sellOk": true,
+          "buyTaxPct": 0,
+          "sellTaxPct": 0,
+          "roundTripPct": -0.06,
+          "why": null
+        },
+        "creatorPct": null,
+        "top10Pct": null,
+        "verdict": "ok",
+        "notes": [],
+        "checkedAt": 1796424826,
+        "privateSwap": {
+          "app": "Gloam",
+          "url": "https://www.gloam.trade/app/vault?tab=swap#from=ETH&to=USDG&amount=0.05&chain=robinhood&p=GGBxoioRYIoYBbJ0MzrR",
+          "note": "Gloam is a separate app that swaps from a private balance; Stoa does not route it. The user reviews and confirms there."
+        }
+      },
+      "market": {
+        "market": {
+          "totalMarketCapUsd": 1750703500000,
+          "marketCapChange24hPct": -8.932,
+          "btcDominancePct": 55.31,
+          "ethDominancePct": 10.47,
+          "btcUsd": 48149.6,
+          "ethUsd": 1500.04,
+          "usdgUsd": 1.00018,
+          "fearAndGreed": {
+            "value": 3,
+            "label": "Extreme fear",
+            "updated": "2026-12-04T22:23:10.036Z"
+          }
+        },
+        "tokens": [
+          {
+            "input": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+            "address": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+            "symbol": "USDG",
+            "name": "Global Dollar",
+            "listedOnCmc": true,
+            "priceUsd": 0.963733,
+            "marketCapUsd": 595832730,
+            "liquidityUsd": 48919446,
+            "high24hUsd": 1.07029,
+            "low24hUsd": 0.954892,
+            "last24h": {
+              "volumeUsd": 266011940,
+              "trades": 589869,
+              "buyers": 294605,
+              "sellers": 295264,
+              "priceChangePct": -3.97
+            },
+            "pools": 10,
+            "cmcRiskLabel": "safe",
+            "website": "https://globaldollar.com",
+            "x": "https://twitter.com/global_dollar",
+            "source": "CoinMarketCap DEX data"
+          }
+        ],
+        "note": "Context only, not advice. Prices here are CoinMarketCap's; the price a swap gets is the one quote returns. A low market cap or thin liquidity means a large trade moves the price a lot.",
+        "source": "Data from CoinMarketCap (coinmarketcap.com)",
+        "access": "CoinMarketCap Pro API"
+      },
+      "note": "A brief, not advice. Safety: Stoa's simulated buy and sell plus holders. Market: CoinMarketCap."
+    }
+  }
+}

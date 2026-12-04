@@ -140,11 +140,32 @@ Stoa gasless pay | mode: dry-run (nothing is broadcast)
 
 ## Proof of my real payment
 
-> Fill this in after running `node src/pay.mjs --send`.
+Live run on **4 Dec 2026, 23:53 WAT (22:53 UTC)** against Stoa's example service `ed1bd215` (0.01 USDG per call).
 
-- Payment tx hash: `0x…`  (<https://robinhoodchain.blockscout.com/tx/0x…>)
-- Payer wallet: `0x…`   Relayer wallet: `0x…`
-- Service result: see `runs/live-*.json` / the recording linked here: `…`
+- **Payment tx hash:** `0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a`
+  <https://robinhoodchain.blockscout.com/tx/0x15d26d66db5e95ea9cc8a2c6a6f1181335ab9fc8de320bdd12e654a82fe80e7a>
+  (block 130190763, status success, 0.01 USDG to seller `0x198c5C93259BEacd55862B8bEA0474a78441f995`)
+- **Payer (signed only, did not send a tx):** `0xCc466eE77AC0722a8eeD11db6522BcE0EA982074`
+- **Relayer (submitted, paid the gas):** `0x23982B3d1483ACdAd73d48192f3bb4Ae736d1f34`
+- **X-Stoa-Pay:** `stoa3009:ed1bd215:19cf2c4dfc67026e:130190737:0xCc466eE77AC0722a8eeD11db6522BcE0EA982074`
+- **Service answered HTTP 200 on the first retry.** Excerpt:
+
+```json
+{ "token": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+  "safety": { "symbol": "USDG", "verdict": "ok",
+              "test": { "buyOk": true, "sellOk": true, "buyTaxPct": 0, "sellTaxPct": 0, "roundTripPct": -0.06 } },
+  "market": { "market": { "ethUsd": 1500.04, "usdgUsd": 1.00018, "fearAndGreed": { "value": 3, "label": "Extreme fear" } },
+              "tokens": [{ "symbol": "USDG", "name": "Global Dollar", "cmcRiskLabel": "safe", "pools": 10 }] },
+  "note": "A brief, not advice. Safety: Stoa's simulated buy and sell plus holders. Market: CoinMarketCap." }
+```
+
+Full output: [`evidence/live-run.log`](evidence/live-run.log), a replay GIF of that log [`evidence/live-run.gif`](evidence/live-run.gif),
+and the run report [`runs/live-2026-12-04T22-53-42-665Z.json`](runs/live-2026-12-04T22-53-42-665Z.json).
+
+**Failure report (first attempt, nothing broadcast, no tx hash):** the first `--send` failed at submission with
+`The amount of gas provided for the transaction is too low.` Robinhood Chain is an Arbitrum chain, so gas includes an L1
+data part and the default estimate was too tight. Fix: estimate gas explicitly and send with a 50% buffer
+(estimate 375,499, limit 563,248). The second attempt succeeded.
 
 ## Safety
 

@@ -275,10 +275,16 @@ async function main() {
   const m = auth.message;
   let txHash;
   try {
-    txHash = await wallet.writeContract({
-      address: USDG, abi: usdgAbi, functionName: 'transferWithAuthorization',
+    const call = {
+      account: relayer, address: USDG, abi: usdgAbi, functionName: 'transferWithAuthorization',
       args: [m.from, m.to, m.value, m.validAfter, m.validBefore, m.nonce, auth.v, auth.r, auth.s],
-    });
+    };
+    // Robinhood Chain is an Arbitrum chain: gas includes an L1 data part that moves with L1 prices,
+    // so a bare estimate can be too low by the time the tx lands. Add a 50% buffer (unused gas is not charged).
+    const est = await publicClient.estimateContractGas(call);
+    const gas = (est * 3n) / 2n;
+    log(`gas estimate ${est}, sending with gas limit ${gas}`);
+    txHash = await wallet.writeContract({ ...call, gas });
   } catch (e) {
     report.error = { step: 'submit', message: e.shortMessage || e.message };
     saveReport();
