@@ -1,0 +1,18 @@
+{
+  "name": "stoa-gasless-pay",
+  "version": "1.0.0",
+  "description": "Pay a Stoa agent service gaslessly with USDG (x402 + EIP-3009) on Robinhood Chain",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/pay.mjs",
+    "dry-run": "node src/pay.mjs --dry-run",
+    "verify-domain": "node src/pay.mjs --verify-domain"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "viem": "^2.21.0"
+  },
+  "license": "MIT"
+}

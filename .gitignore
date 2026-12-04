@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+runs/*
+!runs/.gitkeep
+!runs/README.md
+.DS_Store
